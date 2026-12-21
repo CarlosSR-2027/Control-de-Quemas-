@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function esAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'carlosroquel2014@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    // Avisos del Excel, asignaciones, historial de gráficas y foto de portada:
+    // todos los ven, solo el administrador cambia.
+    match /asig/{id} {
+      allow read: if request.auth != null;
+      allow write: if esAdmin();
+    }
+
+    // Reporte de turno: los técnicos lo llenan.
+    match /rep/{id} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Avisos cerrados y trabajos extra terminados: los técnicos los marcan.
+    match /cer/{id} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
