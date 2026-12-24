@@ -706,15 +706,18 @@ var _nst=null;window.addEventListener('scroll',function(){clearTimeout(_nst);_ns
 (function(){if(!window.firebase){asLoad=true;render();return}
 firebase.initializeApp(FBC);FAUTH=firebase.auth();DB=firebase.firestore();try{DB.settings({ignoreUndefinedProperties:true})}catch(e){}var started=false;
 FAUTH.getRedirectResult().catch(function(){});
-FAUTH.onAuthStateChanged(function(u){FUSER=u;if(!u){ADMIN=false;FAUTH.signInAnonymously().catch(function(e){DBERR='acceso an\u00f3nimo: '+((e&&e.code)||'error');asLoad=true;render()});render();return}
+var UNS=[],RETRY=0,RT=null,LUID=null;
+FAUTH.onAuthStateChanged(function(u){FUSER=u;if(!u){ADMIN=false;stop();FAUTH.signInAnonymously().catch(function(e){DBERR='acceso an\u00f3nimo: '+((e&&e.code)||'error');asLoad=true;render()});render();return}
  ADMIN=!u.isAnonymous&&String(u.email||'').toLowerCase()===ADMIN_EMAIL;if(!u.isAnonymous&&!ADMIN)authMsg='Esa cuenta no es la del administrador.';
- if(!started){started=true;start()}render()});
-function start(){
-DB.collection('cer').onSnapshot(function(s){var C={};s.docs.forEach(function(d){C[d.id]=d.data()});CER=C;render()},function(){});
-DB.collection('rep').onSnapshot(function(s){REP=s.docs.map(function(d){var x=Object.assign({},d.data());x._id=d.id;return x});render()},function(){});
+ if(LUID!==u.uid){LUID=u.uid;RETRY=0;start()}render()});
+function stop(){UNS.forEach(function(f){try{f()}catch(e){}});UNS=[]}
+function fail(e){var c=(e&&e.code)||'error';clearTimeout(RT);RETRY++;if(RETRY<=4){RT=setTimeout(start,800*RETRY)}else{DBERR=c;asLoad=true;render()}}
+function start(){stop();clearTimeout(RT);
+UNS.push(DB.collection('cer').onSnapshot(function(s){var C={};s.docs.forEach(function(d){C[d.id]=d.data()});CER=C;render()},fail));
+UNS.push(DB.collection('rep').onSnapshot(function(s){REP=s.docs.map(function(d){var x=Object.assign({},d.data());x._id=d.id;return x});render()},fail));
 var to=setTimeout(function(){asLoad=true;render()},10000);
 window.onAsig=onAsig;
-DB.collection('asig').onSnapshot(function(s){clearTimeout(to);DBERR='';onAsig(s)},function(e){clearTimeout(to);DBERR=(e&&e.code)||'error';asLoad=true;render()});}
+UNS.push(DB.collection('asig').onSnapshot(function(s){clearTimeout(to);RETRY=0;if(DBERR){DBERR=''}onAsig(s)},function(e){clearTimeout(to);fail(e)}));}
 function onAsig(s){ASIG=[];var AVD={};HIST={};s.docs.forEach(function(d){var x=Object.assign({},d.data());if(d.id.indexOf('_av')===0){AVD[d.id]=x;return}if(d.id.indexOf('_h')===0){if(x.f)HIST[x.f]=x;return}if(d.id==='_portada'){if(x.foto&&(x.ts||0)>FOTO_TS)foto=x.foto;return}x._id=d.id;ASIG.push(x)});window.FBEMPTY=!AVD._avm;applyAv(AVD);asLoad=true;render()}
 render()})();
 </script>
