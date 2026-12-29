@@ -281,7 +281,7 @@ main table{font-size:12.5px!important}main table td,main table th{padding:5px 6p
 <main id="app"></main>
 <div class="nav"><button data-v="inicio" class="on">Inicio</button><button data-v="unidades">Unidades</button><button data-v="agregar">Agregar</button><button data-v="admin" id="nvad" hidden>Admin</button></div>
 <script>
-var APPV='2026-12-29-1305';
+var APPV='2026-12-29-1310';
 (function(){if(!/^https?:/.test(location.protocol))return;var busy=function(){var a=document.activeElement;return document.getElementById('hzrm')||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))};
  var LUI=0;['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){LUI=Date.now()},{passive:true,capture:true})});
  try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
@@ -910,7 +910,7 @@ function hzRepOpen(k){if(!canAct()){offMsg();return}var r=HZ.filter(function(x){
 var WADESK=(function(){try{var u=navigator.userAgent||'';return !/Android|iPhone|iPad|iPod|Mobile/i.test(u)&&!(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''))}catch(e){return false}})();
 function waOpen(url){var t='';try{t=new URL(url).searchParams.get('text')||''}catch(e){}try{location.href='whatsapp://send?text='+encodeURIComponent(t)}catch(e){}
  setTimeout(function(){hzToast('\ud83d\udcac Si no se abri\u00f3 WhatsApp, toca aqu\u00ed para usar WhatsApp Web');var o=document.getElementById('hztoast');if(o){o.style.cursor='pointer';o.style.pointerEvents='auto';o.onclick=function(){o.className='';window.open('https://web.whatsapp.com/send?text='+encodeURIComponent(t),'_blank')}}},1200)}
-if(WADESK){try{var _wo=window.open;window.open=function(u){if(typeof u==='string'&&/^https:\/\/wa\.me\//.test(u)){waOpen(u);return null}return _wo.apply(window,arguments)};document.addEventListener('click',function(e){if(e.defaultPrevented)return;var a=e.target&&e.target.closest&&e.target.closest('a[href^="https://wa.me/"]');if(!a)return;e.preventDefault();waOpen(a.href)})}catch(e){}}
+if(WADESK){try{var _wo=window.open;window.open=function(u){if(typeof u==='string'&&/^https:\/\/wa\.me\//.test(u)){waOpen(u);return {closed:false,focus:function(){},close:function(){}}}return _wo.apply(window,arguments)};document.addEventListener('click',function(e){if(e.defaultPrevented)return;var a=e.target&&e.target.closest&&e.target.closest('a[href^="https://wa.me/"]');if(!a)return;e.preventDefault();waOpen(a.href)})}catch(e){}}
 function netUpd(){var b=document.getElementById('netb');if(!b){b=document.createElement('div');b.id='netb';b.setAttribute('role','status');document.body.appendChild(b)}var off=navigator.onLine===false;b.textContent=off?'\ud83d\udcf4 Sin internet \u00b7 se guarda y se env\u00eda al volver la se\u00f1al':'';b.className=off?'on':''}
 try{window.addEventListener('offline',function(){netUpd()});window.addEventListener('online',function(){netUpd();hzToast('\ud83d\udcf6 Conexi\u00f3n de vuelta \u00b7 enviando lo que se guard\u00f3')});setTimeout(netUpd,500)}catch(e){}
 function iosCard(){try{var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),st=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);if(!ios||st||localStorage.getItem('pq_ios'))return ''}catch(e){return ''}
